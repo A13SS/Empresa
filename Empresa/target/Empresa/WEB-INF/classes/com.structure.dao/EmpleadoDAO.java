@@ -46,9 +46,9 @@ public class EmpleadoDAO {
         return listaEmpleados;
     }
 
-    public Empleado buscarEmpleado(String campo, String valor) throws SQLException {
+    public  List<Empleado> buscarEmpleados(String campo, String valor) throws SQLException {
         ResultSet resultSet = null;
-        Empleado empleado = new Empleado();
+        List<Empleado> empleados = new ArrayList<>();
 
         // Validamos el campo para evitar inyección SQL
         Set<String> camposPermitidos = Set.of("dni", "nombre", "sexo", "categoria", "anyos");
@@ -67,18 +67,20 @@ public class EmpleadoDAO {
 
             resultSet = statement.executeQuery();
 
-            if (resultSet.next()) {
-                empleado.setNombre(resultSet.getString("nombre"));
-                empleado.setDni(resultSet.getString("dni"));
-                empleado.setSexo(resultSet.getString("sexo").charAt(0));
-                empleado.setCategoria(resultSet.getInt("categoria"));
-                empleado.setAnyos(resultSet.getInt("anyos"));
+            while (resultSet.next()) {
+                Empleado emp = new Empleado();
+                emp.setNombre(resultSet.getString("nombre"));
+                emp.setDni(resultSet.getString("dni"));
+                emp.setSexo(resultSet.getString("sexo").charAt(0));
+                emp.setCategoria(resultSet.getInt("categoria"));
+                emp.setAnyos(resultSet.getInt("anyos"));
+                empleados.add(emp);
             }
 
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return empleado;
+        return empleados;
     }
 
     public Integer obtenerIdPorDni(String dni) throws SQLException {
